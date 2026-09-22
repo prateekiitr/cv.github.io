@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>System 1, Meet System 2: Why JEV Might Be the Missing Layer in Your Agent Stack | Prateek Singh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0d12;
+      --bg-card: #13131a;
+      --bg-card2: #1a1a24;
+      --teal: #00d9b4;
+      --purple: #7c6bff;
+      --pink: #ff6b9d;
+      --orange: #ffb347;
+      --text: #e2e2ef;
+      --muted: #8888aa;
+      --border: rgba(255,255,255,0.07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(13,13,18,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .site-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--teal);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-left: 1.8rem;
+      transition: color 0.2s;
+    }
+    .site-nav a:hover { color: var(--teal); }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3em 0.85em;
+      border-radius: 20px;
+      background: rgba(0,217,180,0.12);
+      color: var(--teal);
+      border: 1px solid rgba(0,217,180,0.25);
+    }
+    .tag.purple { background: rgba(124,107,255,0.12); color: var(--purple); border-color: rgba(124,107,255,0.25); }
+    .tag.orange { background: rgba(255,179,71,0.12); color: var(--orange); border-color: rgba(255,179,71,0.25); }
+    .hero-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.12;
+      margin-bottom: 1.3rem;
+      letter-spacing: -0.01em;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: linear-gradient(90deg, var(--teal), var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    .divider {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .divider::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── ARTICLE ── */
+    .article {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 2rem 2rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .article p { margin-bottom: 1.3rem; color: var(--text); }
+    .article strong { color: #fff; font-weight: 600; }
+    .article em { color: var(--teal); font-style: italic; }
+    .article a { color: var(--teal); }
+
+    .article h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.7rem;
+      margin: 2.6rem 0 1.1rem;
+      letter-spacing: -0.005em;
+    }
+    .article h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin: 1.8rem 0 0.9rem;
+      color: var(--teal);
+    }
+
+    .section-accent {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 2.8rem 0 0.4rem;
+    }
+    .section-accent .accent-line {
+      width: 28px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--teal), var(--purple));
+    }
+    .section-accent span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.5rem 0;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .callout.purple { border-color: var(--purple); }
+    .callout.orange { border-color: var(--orange); }
+    .callout.pink   { border-color: var(--pink); }
+
+    /* ── METHOD GRID (repurposed: 3 pipeline stages) ── */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0 2rem;
+    }
+    .method-card {
+      position: relative;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .method-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.16); }
+    .method-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .method-card.jev1::before  { background: var(--teal); }
+    .method-card.llm::before   { background: var(--purple); }
+    .method-card.jev2::before  { background: var(--teal); }
+    .method-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .method-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+    }
+    .method-badge {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── TABLE ── */
+    .feat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.9rem;
+    }
+    .feat-table th {
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .feat-table td {
+      padding: 0.8rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .feat-table tr:hover td { background: rgba(255,255,255,0.025); }
+    .feat-table td:first-child { color: var(--text); font-weight: 500; }
+    .feat-table td.best { color: var(--teal); font-weight: 600; }
+
+    /* ── DIAGRAM CARD ── */
+    .diagram-card {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.6rem 1.4rem 1.2rem;
+      margin: 1.8rem 0;
+    }
+    .diagram-card svg { width: 100%; height: auto; display: block; }
+    .diagram-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* ── EXAMPLE / COMPARE CARDS ── */
+    .example-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.6rem 1.6rem;
+      margin: 1.6rem 0;
+    }
+    .example-card h4 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: #fff;
+      margin-bottom: 0.15rem;
+    }
+    .example-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .cmp-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    @media (min-width: 620px) {
+      .cmp-grid { flex-direction: row; }
+      .cmp-grid > div { flex: 1; }
+    }
+    .cmp-grid > div {
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .cmp-grid .cmp-today {
+      background: rgba(255,179,71,0.06);
+      border: 1px solid rgba(255,179,71,0.22);
+      color: var(--text);
+    }
+    .cmp-grid .cmp-jev {
+      background: rgba(0,217,180,0.06);
+      border: 1px solid rgba(0,217,180,0.22);
+      color: var(--text);
+    }
+    .cmp-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .cmp-today .cmp-label { color: var(--orange); }
+    .cmp-jev .cmp-label { color: var(--teal); }
+
+    /* ── CHIP LIST ── */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.2rem 0 1.8rem; }
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.4em 0.9em;
+      color: var(--muted);
+    }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      max-width: 820px;
+      margin: 3rem auto 0;
+      padding: 2rem 2rem 3rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .site-footer a { color: var(--teal); text-decoration: none; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .method-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .site-header { padding: 1rem 1.25rem; }
+      .site-nav { display: none; }
+      .hero, .article { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .divider { padding: 0 1.25rem; }
+      .hero h1 { font-size: 2rem; }
+      .feat-table { font-size: 0.78rem; }
+      .feat-table th, .feat-table td { padding: 0.6rem 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="site-header">
+  <a href="/" class="site-logo">Prateek Singh, PhD</a>
+  <nav class="site-nav">
+    <a href="/">Home</a>
+    <a href="https://prateeksinghphd.in/blogs.html">Blog</a>
+    <a href="/research">Research</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-meta">
+    <span class="tag">Agentic Systems</span>
+    <span class="tag purple">Inference Efficiency</span>
+    <span class="tag orange">Edge &amp; On-Device</span>
+    <span class="hero-date">September 22, 2026</span>
+  </div>
+  <h1>System 1, Meet System 2: Why <em>JEV</em> Might Be the Missing Layer in Your Agent Stack</h1>
+  <p class="hero-subtitle">
+    Your LLM shouldn't have to "think" about which department to route a ticket to. That's not reasoning — it's reflex. A look at TypeSafe AI's JEV, and why decoupling fast decisions from slow reasoning is where the next round of agentic cost wins comes from.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── ARTICLE ── -->
+<article class="article">
+
+  <p>
+    Kahneman's System 1 / System 2 framing gets thrown around a lot in AI conversations, usually as a metaphor and rarely as an architecture. JEV, the model TypeSafe AI has been demoing, is one of the first attempts I've seen to actually build the System 1 half as a standalone, production-grade component — and the implications for agentic pipelines are worth taking seriously.
+  </p>
+
+  <!-- CORE IDEA -->
+  <div class="section-accent"><div class="accent-line"></div><span>The Core Idea</span></div>
+  <h2>A Reflex Layer, Not a Second Reasoning Model</h2>
+
+  <p>
+    Most agentic systems today make the LLM do everything: understand the query, decide which tool or department it belongs to, generate the response, and often judge its own output too. That's System 2 doing System 1's job — full autoregressive reasoning spent on what is, functionally, a classification problem.
+  </p>
+  <p>
+    JEV inverts that. It's not a reasoning model. It's a fast, probabilistic decision layer, built for routing, classification, and judgment calls that don't need chain-of-thought — they need a confident yes/no or a category label. Where an LLM call might run into the hundreds of milliseconds to seconds once you account for prefill and decode, JEV's decisions land in the <strong>70–500ms</strong> range, at a fraction of the token cost, because there's no generation happening at all.
+  </p>
+
+  <!-- ARCHITECTURE -->
+  <div class="section-accent"><div class="accent-line"></div><span>Architecture</span></div>
+  <h2>Where It Fits in the Pipeline</h2>
+
+  <p>
+    The architecture the demo proposes is a three-stage sandwich — a fast gate on either side of the one expensive step:
+  </p>
+
+  <div class="method-grid">
+    <div class="method-card jev1">
+      <div class="method-label">Stage 1 · JEV</div>
+      <div class="method-name">Classify &amp; Route</div>
+      <div class="method-badge">Reads the raw query and decides intent, department, or tool — no generation, ~70–500ms.</div>
+    </div>
+    <div class="method-card llm">
+      <div class="method-label">Stage 2 · LLM</div>
+      <div class="method-name">Reason &amp; Generate</div>
+      <div class="method-badge">Only invoked once the query is routed — spends its tokens on the part that actually needs them.</div>
+    </div>
+    <div class="method-card jev2">
+      <div class="method-label">Stage 3 · JEV</div>
+      <div class="method-name">Verify &amp; Gate</div>
+      <div class="method-badge">Checks the LLM's output — safe or unsafe, accept or regenerate — as a classification, not a second reasoning pass.</div>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <svg viewBox="0 0 380 460" role="img" aria-label="Pipeline diagram: query flows to JEV for routing, then the LLM for reasoning, then JEV again for verification, before the final response. A dashed loop returns from the verification stage back to the LLM when output is flagged unsafe.">
+      <defs>
+        <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#8888aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="70" y="20" width="240" height="44" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="190" y="42" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">User query</text>
+      <line x1="190" y1="64" x2="190" y2="104" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow1)"/>
+
+      <rect x="70" y="104" width="240" height="56" rx="8" fill="rgba(0,217,180,0.10)" stroke="rgba(0,217,180,0.4)" stroke-width="0.75"/>
+      <text x="190" y="122" text-anchor="middle" dominant-baseline="central" fill="#00d9b4" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">JEV</text>
+      <text x="190" y="140" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Classify &amp; route</text>
+      <line x1="190" y1="160" x2="190" y2="200" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow1)"/>
+
+      <rect x="70" y="200" width="240" height="56" rx="8" fill="rgba(124,107,255,0.10)" stroke="rgba(124,107,255,0.4)" stroke-width="0.75"/>
+      <text x="190" y="218" text-anchor="middle" dominant-baseline="central" fill="#7c6bff" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">LLM</text>
+      <text x="190" y="236" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Reasoning &amp; generation</text>
+      <line x1="190" y1="256" x2="190" y2="296" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow1)"/>
+
+      <rect x="70" y="296" width="240" height="56" rx="8" fill="rgba(0,217,180,0.10)" stroke="rgba(0,217,180,0.4)" stroke-width="0.75"/>
+      <text x="190" y="314" text-anchor="middle" dominant-baseline="central" fill="#00d9b4" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">JEV</text>
+      <text x="190" y="332" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Verify &amp; gate</text>
+      <line x1="190" y1="352" x2="190" y2="392" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow1)"/>
+
+      <path d="M310 324 L335 324 L335 228 L310 228" fill="none" stroke="#8888aa" stroke-width="0.75" stroke-dasharray="3,3" marker-end="url(#arrow1)"/>
+
+      <rect x="70" y="392" width="240" height="44" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="190" y="414" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">Response</text>
+    </svg>
+    <div class="diagram-caption">The dashed loop is the guardrail: if JEV flags the LLM's output as unsafe or malformed, it kicks back for regeneration instead of letting it through.</div>
+  </div>
+
+  <p>
+    That third stage is the one I find more interesting than the first. Everyone's built router models before — intent classifiers are hardly new. But using the same lightweight model as an output guardrail, checking the LLM's own generation against a fast probabilistic gate before it ever reaches the user, collapses two separate systems — a router and a safety/eval layer — into one.
+  </p>
+
+  <!-- COST -->
+  <div class="section-accent"><div class="accent-line"></div><span>Inference Economics</span></div>
+  <h2>Why This Matters for On-Device and Cost-Constrained Inference</h2>
+
+  <p>
+    This is the part that maps directly onto the problem set I spend most of my time in. If you're running LLM inference on NPU-constrained hardware, every token you can avoid generating is latency and power you get back. A pipeline where 80% of incoming queries get classified and routed by a sub-100ms model — and only the genuinely hard ones ever touch the full LLM — is a very different power and thermal budget than one where every query pays the full autoregressive tax.
+  </p>
+
+  <div class="diagram-card">
+    <svg viewBox="0 0 680 280" role="img" aria-label="Comparison diagram: without JEV, a query goes straight into an LLM that must route, reason, and verify itself, costing 3 to 5 times more tokens and latency. With JEV, the query is routed by JEV, reasoned by the LLM, and verified by JEV, for lower cost and faster responses.">
+      <defs>
+        <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#8888aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <text x="40" y="28" fill="#8888aa" font-family="'JetBrains Mono',monospace" font-size="13" font-weight="600" dominant-baseline="central">WITHOUT JEV</text>
+
+      <rect x="40" y="48" width="104" height="56" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="92" y="76" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14">Query</text>
+      <line x1="144" y1="76" x2="164" y2="76" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="164" y="48" width="352" height="56" rx="8" fill="rgba(124,107,255,0.10)" stroke="rgba(124,107,255,0.4)" stroke-width="0.75"/>
+      <text x="340" y="66" text-anchor="middle" dominant-baseline="central" fill="#7c6bff" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">LLM</text>
+      <text x="340" y="84" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Handles everything</text>
+      <line x1="516" y1="76" x2="536" y2="76" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="536" y="48" width="104" height="56" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="588" y="76" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14">Response</text>
+
+      <rect x="240" y="112" width="200" height="24" rx="12" fill="rgba(255,179,71,0.12)" stroke="rgba(255,179,71,0.4)" stroke-width="0.75"/>
+      <text x="340" y="124" text-anchor="middle" dominant-baseline="central" fill="#ffb347" font-family="'JetBrains Mono',monospace" font-size="12">3-5x cost &amp; latency</text>
+
+      <text x="40" y="158" fill="#8888aa" font-family="'JetBrains Mono',monospace" font-size="13" font-weight="600" dominant-baseline="central">WITH JEV</text>
+
+      <rect x="40" y="178" width="104" height="56" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="92" y="206" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14">Query</text>
+      <line x1="144" y1="206" x2="164" y2="206" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="164" y="178" width="104" height="56" rx="8" fill="rgba(0,217,180,0.10)" stroke="rgba(0,217,180,0.4)" stroke-width="0.75"/>
+      <text x="216" y="196" text-anchor="middle" dominant-baseline="central" fill="#00d9b4" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">JEV</text>
+      <text x="216" y="214" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Route</text>
+      <line x1="268" y1="206" x2="288" y2="206" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="288" y="178" width="104" height="56" rx="8" fill="rgba(124,107,255,0.10)" stroke="rgba(124,107,255,0.4)" stroke-width="0.75"/>
+      <text x="340" y="196" text-anchor="middle" dominant-baseline="central" fill="#7c6bff" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">LLM</text>
+      <text x="340" y="214" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Reason</text>
+      <line x1="392" y1="206" x2="412" y2="206" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="412" y="178" width="104" height="56" rx="8" fill="rgba(0,217,180,0.10)" stroke="rgba(0,217,180,0.4)" stroke-width="0.75"/>
+      <text x="464" y="196" text-anchor="middle" dominant-baseline="central" fill="#00d9b4" font-family="'DM Sans',sans-serif" font-size="14" font-weight="600">JEV</text>
+      <text x="464" y="214" text-anchor="middle" dominant-baseline="central" fill="#8888aa" font-family="'DM Sans',sans-serif" font-size="12">Verify</text>
+      <line x1="516" y1="206" x2="536" y2="206" stroke="#8888aa" stroke-width="1" marker-end="url(#arrow2)"/>
+
+      <rect x="536" y="178" width="104" height="56" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.14)" stroke-width="0.75"/>
+      <text x="588" y="206" text-anchor="middle" dominant-baseline="central" fill="#e2e2ef" font-family="'DM Sans',sans-serif" font-size="14">Response</text>
+
+      <rect x="265" y="242" width="150" height="24" rx="12" fill="rgba(0,217,180,0.12)" stroke="rgba(0,217,180,0.4)" stroke-width="0.75"/>
+      <text x="340" y="254" text-anchor="middle" dominant-baseline="central" fill="#00d9b4" font-family="'JetBrains Mono',monospace" font-size="12">Cheaper &amp; faster</text>
+    </svg>
+    <div class="diagram-caption">Same query, two ways of paying for it. Without JEV, one full-context LLM call absorbs routing, reasoning, and self-verification. With JEV, only the reasoning step touches the expensive model.</div>
+  </div>
+
+  <p>
+    It's the same instinct behind KV cache compression or channel-aware quantization: don't make the expensive path do work the architecture can avoid. JEV is just doing it one layer up the stack — architectural sparsity applied to <em>when</em> the LLM runs at all, not just how efficiently it runs once invoked.
+  </p>
+
+  <!-- AGENTIC FLOWS -->
+  <div class="section-accent"><div class="accent-line"></div><span>In Practice</span></div>
+  <h2>What Agentic Flows Look Like With This, Versus Today</h2>
+
+  <p>
+    The cleanest way to see the difference is to walk through the same task twice: once the way most agent frameworks handle it today, once with a JEV-style layer in front of the LLM.
+  </p>
+
+  <div class="example-card">
+    <h4>Customer support triage</h4>
+    <span class="example-tag">Intent classification &amp; routing</span>
+    <div class="cmp-grid">
+      <div class="cmp-today">
+        <span class="cmp-label">Today</span>
+        Every incoming message, including "where's my order," goes to the LLM with the full tool schema and system prompt in context. The model reasons its way to a function call — <code>route_to_billing()</code> — paying a full forward pass for what was a one-line lookup.
+      </div>
+      <div class="cmp-jev">
+        <span class="cmp-label">With JEV</span>
+        JEV classifies intent directly from raw text in under 100ms and routes simple, high-confidence cases straight to a deterministic order-status API — no LLM involved at all. Only ambiguous or multi-issue messages escalate to the LLM, and JEV checks the drafted reply before it goes out.
+      </div>
+    </div>
+  </div>
+
+  <div class="example-card">
+    <h4>Coding agent, tool selection</h4>
+    <span class="example-tag">ReAct-style loops</span>
+    <div class="cmp-grid">
+      <div class="cmp-today">
+        <span class="cmp-label">Today</span>
+        At every step the agent emits a "thought" plus a tool call — grep, open file, run tests — as a full LLM generation. Deciding to read the stack trace after a test failure is an obvious next step, but it still costs a reasoning pass.
+      </div>
+      <div class="cmp-jev">
+        <span class="cmp-label">With JEV</span>
+        Common, high-confidence next steps (test fails → open the stack trace file) get routed by JEV instantly. The LLM is reserved for the steps that are actually novel — architecting a fix, not deciding where to look first.
+      </div>
+    </div>
+  </div>
+
+  <div class="example-card">
+    <h4>Enterprise multi-agent routing</h4>
+    <span class="example-tag">Sales / finance / support departments</span>
+    <div class="cmp-grid">
+      <div class="cmp-today">
+        <span class="cmp-label">Today</span>
+        A "supervisor" node — in frameworks like LangGraph or CrewAI, usually just another LLM call with a slimmer prompt — reads the query and reasons about which downstream agent should own it. That supervisor hop can cost nearly as much as answering the query directly.
+      </div>
+      <div class="cmp-jev">
+        <span class="cmp-label">With JEV</span>
+        The supervisor's entire job is absorbed by a sub-100ms classifier. The "routing tax" that today's multi-agent graphs pay on every hop between agents mostly disappears — JEV sits at each junction instead of another LLM call.
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="section-accent"><div class="accent-line"></div><span>How This Differs</span></div>
+  <h2>What's Already Out There, and What Actually Changes</h2>
+
+  <p>
+    None of the individual pieces are new — intent classifiers, supervisor nodes, and LLM-as-judge guardrails all exist today. What's different is where the boundary sits.
+  </p>
+
+  <table class="feat-table">
+    <thead>
+      <tr>
+        <th>Mechanism</th>
+        <th>Current default</th>
+        <th>With a JEV-style layer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Tool / function selection</td>
+        <td>LLM decides via function-calling schemas or ReAct "thought" tokens — routing cost scales with LLM cost.</td>
+        <td class="best">Decoupled into a purpose-built classifier — routing cost stays roughly constant regardless of model size.</td>
+      </tr>
+      <tr>
+        <td>Multi-agent supervision</td>
+        <td>Supervisor/router nodes are usually another LLM call with a smaller prompt — still a full autoregressive decode.</td>
+        <td class="best">The supervisor node is replaced outright by a fast probabilistic gate, not a cheaper LLM.</td>
+      </tr>
+      <tr>
+        <td>Output verification</td>
+        <td>LLM-as-judge patterns check one model's output with another generation call — doubling generation cost.</td>
+        <td class="best">Verification is a classification pass, not a second reasoning pass — it doesn't scale like generation does.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout orange">
+    <strong>The honest caveat.</strong> A router is only as good as its training distribution. Fast, cheap, probabilistic decisions are great until the query sits at a category boundary — and misrouting silently is worse than a slow correct answer, because nothing downstream flags it. The output-verification pass helps, but it's still a System 1 model checking System 1 (or System 2) work; it won't catch everything a genuinely reasoning critic would. Worth stress-testing before you let it gate anything user-facing.
+  </div>
+
+  <div class="chip-list">
+    <span class="chip">routing: JEV, not the LLM</span>
+    <span class="chip">reasoning: LLM only</span>
+    <span class="chip">verification: classification, not generation</span>
+    <span class="chip">failure mode: silent misroute at the boundary</span>
+  </div>
+
+  <!-- TAKEAWAY -->
+  <div class="section-accent"><div class="accent-line"></div><span>Takeaway</span></div>
+  <h2>The Short Version</h2>
+
+  <p>
+    JEV isn't competing with LLMs — it's arguing that most agentic pipelines have been using a reasoning engine to do a reflex's job, and that decoupling the two is where the next round of latency and cost wins comes from. Given where I sit on inference efficiency, I think that argument is directionally right, and I'd bet we see more "System 1 layer" products like this before the year's out.
+  </p>
+
+</article>
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  <p>Written by <strong>Prateek Singh</strong> · AI/ML Platform Software Architect · Qualcomm</p>
+  <p style="margin-top:0.5rem;"><a href="https://prateeksinghphd.in">prateeksinghphd.in</a></p>
+</footer>
+
+</body>
+</html>
